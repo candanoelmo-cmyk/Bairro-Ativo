@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bairro Ativo</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f5f5f5;
+    padding: 20px;
+}
+.container {
+    max-width: 400px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+.btn-primary { background: #1976D2; }
+.btn-warning { background: #FF9800; }
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+}
+.ocorrencia {
+    background: #eee;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container" id="login">
+    <h2>Login</h2>
+    <input type="text" id="nome" placeholder="Seu nome">
+    <button class="btn-primary" onclick="entrar()">Entrar</button>
+</div>
+
+<div class="container" id="menu" style="display:none;">
+    <h2>Bairro Ativo</h2>
+    <button class="btn-primary" onclick="mostrarRegistro()">Registrar Problema</button>
+    <button class="btn-warning" onclick="mostrarHistorico()">Ver Histórico</button>
+</div>
+
+<div class="container" id="registro" style="display:none;">
+    <h2>Registrar</h2>
+
+    <select id="tipo">
+        <option value="Água">Água</option>
+        <option value="Energia">Energia</option>
+    </select>
+
+    <textarea id="descricao" placeholder="Descreva o problema"></textarea>
+
+    <button class="btn-primary" onclick="salvar()">Enviar</button>
+    <button onclick="voltarMenu()">Voltar</button>
+</div>
+
+<div class="container" id="historico" style="display:none;">
+    <h2>Histórico</h2>
+    <div id="lista"></div>
+    <button onclick="voltarMenu()">Voltar</button>
+</div>
+
+<script>
+
+function entrar() {
+    let nome = document.getElementById("nome").value;
+    if(nome === "") {
+        alert("Digite seu nome");
+        return;
+    }
+    localStorage.setItem("usuario", nome);
+    document.getElementById("login").style.display = "none";
+    document.getElementById("menu").style.display = "block";
+}
+
+function mostrarRegistro() {
+    esconderTudo();
+    document.getElementById("registro").style.display = "block";
+}
+
+function mostrarHistorico() {
+    esconderTudo();
+    document.getElementById("historico").style.display = "block";
+    carregar();
+}
+
+function voltarMenu() {
+    esconderTudo();
+    document.getElementById("menu").style.display = "block";
+}
+
+function esconderTudo() {
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("registro").style.display = "none";
+    document.getElementById("historico").style.display = "none";
+}
+
+function salvar() {
+    let tipo = document.getElementById("tipo").value;
+    let descricao = document.getElementById("descricao").value;
+
+    if(descricao === "") {
+        alert("Descreva o problema");
+        return;
+    }
+
+    let ocorrencias = JSON.parse(localStorage.getItem("ocorrencias")) || [];
+
+    ocorrencias.push({
+        tipo: tipo,
+        descricao: descricao,
+        status: "Pendente"
+    });
+
+    localStorage.setItem("ocorrencias", JSON.stringify(ocorrencias));
+
+    alert("Registrado com sucesso!");
+    voltarMenu();
+}
+
+function carregar() {
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    let ocorrencias = JSON.parse(localStorage.getItem("ocorrencias")) || [];
+
+    ocorrencias.forEach(o => {
+        lista.innerHTML += `
+            <div class="ocorrencia">
+                <b>${o.tipo}</b><br>
+                ${o.descricao}<br>
+                Status: ${o.status}
+            </div>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>
